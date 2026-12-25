@@ -1,0 +1,9 @@
+SetupKit
+
+This source distribution includes the Gradle Wrapper from Gradle 9.8.1
+(https://gradle.org/), distributed under the Apache License, Version 2.0.
+The original script copyright notices are retained.
+
+Gradle attribution
+This product includes software developed by
+The Apache Software Foundation (http://www.apache.org/).

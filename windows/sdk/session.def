@@ -1,0 +1,3 @@
+headers = session.h
+headerFilter = session.h
+package = dev.nativedesktop.win32

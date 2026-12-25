@@ -1,0 +1,13 @@
+.gradle/
+.kotlin/
+.idea/
+**/build/
+out/
+local.properties
+*.iml
+*.key
+*.p12
+*.pem
+*.dmp
+.DS_Store
+__pycache__/
