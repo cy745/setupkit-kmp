@@ -2,10 +2,10 @@
 
 ## Windows x64 接入
 
-开发时从 `settings.gradle.kts` 在 pluginManagement 中 includeBuild 指向 `packaging-plugin`。将框架 `windows/sdk` 作为 `:windowsSdk` 子项目接入宿主 Kotlin Multiplatform 构建，mingwX64Main 依赖该项目。SDK 使用同仓库 `windows/installer/session.h`。安装器构建源码随插件资源提供，运行时不需要 Python、JDK、Gradle。
+在插件和依赖仓库中启用 Maven Central。应用模块的 `mingwX64Main` 依赖 `io.github.cy745.setupkit:setupkit-runtime:0.2.0`，Gradle 会自动解析 Windows 实现和 session 互操作库。打包模块按以下示例配置。安装器构建源码随插件资源提供，运行时不需要 Python、JDK、Gradle。
 
 ```kotlin
-plugins { id("com.lalilu.native.desktop") }
+plugins { id("io.github.cy745.setupkit") version "0.2.0" }
 nativeDesktop {
     application {
         id.set("com.example.demo")
@@ -38,4 +38,4 @@ nativeDesktop {
 
 查询渠道由应用选择。宿主先比较构建号，调用 `isBlocked(target)` 排除坏版。下载时调用 `prepare(target, size, sha256, progress) { write -> … }` 并串行交付字节块。仅在校验成功且用户确认后调用 `install()` 并正常关闭应用。维护器等待原进程退出后切换。
 
-使用 `selectedAtMillis()` 获取当前版本成功更新的 UTC 毫秒时间。首次安装、回退和无法判断时返回 `null`，宿主隐藏时间。构建接入时应允许未配置 SDK 的宿主同步工程，并在请求 Windows 编译或打包时明确提示所需模块。
+使用 `selectedAtMillis()` 获取当前版本成功更新的 UTC 毫秒时间。首次安装、回退和无法判断时返回 `null`，宿主隐藏时间。

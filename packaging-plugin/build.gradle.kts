@@ -2,10 +2,16 @@ import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
     `java-gradle-plugin`
+    id("com.vanniktech.maven.publish")
 }
 
-group = "dev.nativedesktop"
-version = "0.2.0-SNAPSHOT" // 内部开发，不发布
+mavenPublishing {
+    pom {
+        name.set("SetupKit Gradle Plugin")
+        description.set("Build native Windows installers and update archives for Kotlin Multiplatform.")
+    }
+}
+tasks.withType<Javadoc>().configureEach { options.encoding = "UTF-8" }
 
 java {
     sourceCompatibility = JavaVersion.VERSION_17
@@ -16,9 +22,9 @@ java {
 gradlePlugin {
     plugins {
         create("nativeDesktop") {
-            id = "com.lalilu.native.desktop"
+            id = "io.github.cy745.setupkit"
             implementationClass = "dev.nativedesktop.gradle.NativeDesktopPlugin"
-            displayName = "Native Desktop packaging"
+            displayName = "SetupKit"
             description = "Native payload verification, Windows installer and update archive."
         }
     }

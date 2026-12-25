@@ -138,7 +138,7 @@ public class NativeDesktopBuildTest {
     }
 
     private static void writeBuild(Path dir, String targets, long build, String id) throws IOException {
-        String script = "plugins { id 'com.lalilu.native.desktop' }\n"
+        String script = "plugins { id 'io.github.cy745.setupkit' }\n"
                 + "nativeDesktop {\n"
                 + "    application { id.set('" + id + "'); displayName.set('Sample'); versionName.set('1.0'); buildNumber.set(" + build + "L) }\n"
                 + "    " + (targets.isEmpty() ? "windows { target.set('mingwX64'); executable.set('sample.exe') }" : targets) + "\n"

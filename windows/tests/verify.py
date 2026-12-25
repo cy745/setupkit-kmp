@@ -8,7 +8,7 @@ import package
 
 def compile_player(folder):
     libs = Path(__file__).resolve().parents[1]/"sdk/build/classes/kotlin/mingwX64/main"
-    sdk = libs/"klib/windowsSdk"
+    sdk = libs/"klib/setupkit-runtime"
     version = next(line.split("=")[1] for line in (sdk/"default/manifest").read_text().splitlines()
                    if line.startswith("compiler_version="))
     compiler = Path.home()/".konan"/("kotlin-native-prebuilt-windows-x86_64-"+version)/"bin/kotlinc-native.bat"
@@ -16,7 +16,7 @@ def compile_player(folder):
     okio = next(cache.rglob("okio-mingwX64Main-*.klib"))
     exe = folder/"Player.exe"
     subprocess.run([compiler,Path(__file__).resolve().with_name("VerifyPlayer.kt"),"-library",sdk,
-                    "-library",libs/"cinterop/windowsSdk-cinterop-session","-library",okio,"-o",exe],check=True)
+                    "-library",libs/"cinterop/setupkit-runtime-cinterop-session","-library",okio,"-o",exe],check=True)
     return exe
 
 

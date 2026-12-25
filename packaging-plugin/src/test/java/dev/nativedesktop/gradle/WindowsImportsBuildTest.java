@@ -128,7 +128,7 @@ public class WindowsImportsBuildTest {
 
     private String script(String... extraLines) {
         return """
-                plugins { id 'com.lalilu.native.desktop' }
+                plugins { id 'io.github.cy745.setupkit' }
                 nativeDesktop {
                     application { id.set('dev.nd.test'); buildNumber.set(7L) }
                     windows { target.set('mingwX64'); executable.set('sample.exe') }

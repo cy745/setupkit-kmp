@@ -1,6 +1,15 @@
-plugins { kotlin("multiplatform") }
+plugins {
+    kotlin("multiplatform")
+    id("com.vanniktech.maven.publish")
+}
 
-group = "dev.nativedesktop"
+mavenPublishing {
+    pom {
+        name.set("SetupKit Runtime")
+        description.set("Kotlin/Native Windows runtime for desktop application updates and crash rollback.")
+    }
+}
+
 kotlin {
     mingwX64 {
         compilations.getByName("main").cinterops.create("session") {
@@ -15,4 +24,9 @@ kotlin {
     sourceSets.mingwX64Main.dependencies {
         implementation("com.squareup.okio:okio:3.18.2")
     }
+}
+
+tasks.withType<Jar>().configureEach {
+    if (name == "mingwX64SourcesJar") from("session.def", "../installer/session.h")
+    if (name.endsWith("EmptyJavadocJar")) from(rootProject.file("docs/ARCHITECTURE.md"))
 }

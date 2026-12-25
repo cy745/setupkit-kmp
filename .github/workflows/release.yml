@@ -1,0 +1,50 @@
+name: Verify and publish
+on:
+  pull_request:
+  push:
+    branches: [main, 'codex/**']
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check release tag
+        if: github.ref_type == 'tag'
+        run: |
+          $version = (ConvertFrom-StringData (Get-Content gradle.properties -Raw)).VERSION_NAME
+          if ($version -cnotmatch '^\d+\.\d+\.\d+(-[a-z]+\.\d+)?$' -or $env:GITHUB_REF_NAME -cne "v$version") {
+            throw "Expected a release tag matching VERSION_NAME ($version)"
+          }
+      - name: Test and stage Maven publications
+        run: ./gradlew.bat --max-workers=2 :setupkit-gradle-plugin:test :setupkit-runtime:mingwX64Test publishAllPublicationsToVerificationRepository
+      - name: Link an independent Windows consumer
+        run: ./gradlew.bat --max-workers=2 -p windows/tests/consumer linkDebugExecutableMingwX64
+      - name: Test install, update, rollback and removal
+        run: python -B windows/tests/verify.py
+      - name: Sign and publish to Maven Central
+        if: github.event_name == 'push' && github.ref_type == 'tag' && github.repository == 'cy745/setupkit-kmp'
+        env:
+          ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.CENTRAL_USERNAME }}
+          ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.CENTRAL_PASSWORD }}
+          ORG_GRADLE_PROJECT_signingInMemoryKey: ${{ secrets.SIGNING_KEY }}
+          ORG_GRADLE_PROJECT_signingInMemoryKeyPassword: ${{ secrets.SIGNING_PASSWORD }}
+        run: |
+          foreach ($key in 'mavenCentralUsername','mavenCentralPassword','signingInMemoryKey','signingInMemoryKeyPassword') {
+            if (![Environment]::GetEnvironmentVariable("ORG_GRADLE_PROJECT_$key")) { throw "Missing $key" }
+          }
+          ./gradlew.bat --no-daemon --max-workers=2 publishAndReleaseToMavenCentral
