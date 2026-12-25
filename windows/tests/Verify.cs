@@ -104,7 +104,21 @@ static class Verify {
         }
     }
 
+    static float ExpectedScale(Form form, int dpi) {
+        var type = form.GetType();
+        if (type.Name == "Setup") type = type.BaseType;
+        var area = Screen.FromPoint(Cursor.Position).WorkingArea.Size;
+        float scale = (float)Call(type,null,"FitScale",(float)dpi,area);
+        if (scale > dpi/96f || 648*scale > area.Width || 450*scale > area.Height ||
+            (648*dpi/96f <= area.Width && 450*dpi/96f <= area.Height && scale != dpi/96f))
+            throw new Exception("unexpected wizard scale "+scale);
+        return scale;
+    }
     static void CheckWizard(Assembly setup) {
+        var wizard = setup.GetType("WizardForm",true);
+        if ((float)Call(wizard,null,"FitScale",192f,new Size(1024,728)) != 1.5f ||
+            (float)Call(wizard,null,"FitScale",240f,new Size(1920,1080)) != 2.25f)
+            throw new Exception("wizard exceeds available desktop");
         var type = setup.GetType("Setup",true);
         foreach (int dpi in new[]{96,120,144,192,240}) {
             using (var form = (Form)Activator.CreateInstance(type, BindingFlags.NonPublic|BindingFlags.Instance,
@@ -114,7 +128,7 @@ static class Verify {
                     if (!form.ClientRectangle.Contains(c.Bounds)) throw new Exception("wizard bounds");
                     if (c.AccessibleName == "关闭") close = c as Button;
                 }
-                if (close == null || close.Width != dpi/3 || close.Height != close.Width ||
+                if (close == null || close.Width != 32*ExpectedScale(form,dpi) || close.Height != close.Width ||
                     close.Top != form.ClientSize.Width-close.Right)
                     throw new Exception("wizard close alignment");
                 Call(type,form,"ShowProgress",58,"…");
@@ -139,7 +153,8 @@ static class Verify {
         throw new Exception("missing action "+text);
     }
     static void CheckPage(Form form,int dpi,string page) {
-        if (form.ClientSize != new Size((int)(648*dpi/96.0),(int)Math.Round(450*dpi/96.0)))
+        float scale = ExpectedScale(form,dpi);
+        if (form.ClientSize != new Size((int)Math.Round(648*scale),(int)Math.Round(450*scale)))
             throw new Exception("wrong wizard size "+dpi+" "+form.ClientSize);
         foreach (Control c in form.Controls) {
             if (!c.Visible) continue;

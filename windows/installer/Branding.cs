@@ -93,9 +93,15 @@ partial class WizardForm : Form {
             UseMnemonic = false, Font = font, TextAlign = ContentAlignment.MiddleLeft },258,y,354,h);
     }
 
+    // WinForms can clamp the window without resizing its controls on small displays.
+    internal static float FitScale(float dpi, Size area) {
+        float limit = Math.Min(area.Width / 648f, area.Height / 450f);
+        return Math.Min(dpi / 96f, limit < 1 ? limit : (float)Math.Floor(limit * 4) / 4);
+    }
+
     internal WizardForm(float dpi) {
         // One scale for fonts, layout and painting. The manifest opts into system DPI awareness.
-        scale = dpi / 96f;
+        scale = FitScale(dpi, Screen.FromPoint(Cursor.Position).WorkingArea.Size);
         AutoScaleMode = AutoScaleMode.None;
         FormBorderStyle = FormBorderStyle.None;
         StartPosition = FormStartPosition.CenterScreen;
